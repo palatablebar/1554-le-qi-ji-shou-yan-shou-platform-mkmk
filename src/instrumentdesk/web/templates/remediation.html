@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>琴台补证排单 · 乐器寄售验收台</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='remediation.css') }}">
+  <script defer src="{{ url_for('static', filename='remediation.js') }}"></script>
+</head>
+<body class="exhibit remediation-page" data-endpoint="instrumentdesk/remediation">
+<a class="skip" href="#board">跳到补证排单</a>
+<div class="shell">
+  <aside class="rail" aria-label="工作台导航">
+    <a class="mark" href="/">CONSIGNMENT</a>
+    <div class="role">二手琴行验收专员 · 琴台补证</div>
+    <nav aria-label="页面">
+      <a class="nav-link" href="/">← 寄售验收台</a>
+      <button type="button" aria-pressed="true">琴台补证排单</button>
+    </nav>
+  </aside>
+  <div class="work">
+    <header class="masthead">
+      <div class="headline">
+        <p class="location">寄售组 · 非标乐器 · 开班冻结模型</p>
+        <h1>琴台补证排单</h1>
+      </div>
+      <div class="actions">
+        <span class="source-label" id="board-label">尚未开班</span>
+      </div>
+    </header>
+    <main id="board" class="work-area">
+      <form id="open-form" class="scenario">
+        <div class="scenario-label">
+          <strong>开班设置</strong>
+          <span>二验风险线与本班工时（分钟）</span>
+        </div>
+        <label for="risk-line">二验风险线</label>
+        <input type="number" id="risk-line" min="0.05" max="0.95" step="0.01" value="0.35" required>
+        <label for="minutes-budget">工时分钟</label>
+        <input type="number" id="minutes-budget" min="30" max="960" step="5" value="240" required>
+        <button type="submit" id="open-button">开班排单</button>
+      </form>
+
+      <dl class="kpis" id="board-kpis" aria-label="工时与风险线摘要">
+        <div class="kpi"><dt>二验风险线</dt><dd id="kpi-line">—</dd></div>
+        <div class="kpi"><dt>工时总额</dt><dd id="kpi-budget">—</dd></div>
+        <div class="kpi"><dt>已锁定（已开工）</dt><dd id="kpi-locked">—</dd></div>
+        <div class="kpi"><dt>已排待执行</dt><dd id="kpi-scheduled">—</dd></div>
+        <div class="kpi"><dt>工时余额</dt><dd id="kpi-balance">—</dd></div>
+      </dl>
+
+      <section class="panel remediation-panel" aria-labelledby="ticket-title">
+        <div class="panel-head">
+          <h2 id="ticket-title">琴单补证台账</h2>
+          <output id="ticket-count">推演 · 实测 · 工时三栏对账</output>
+        </div>
+        <div class="filters">
+          <label for="ticket-filter">查单</label>
+          <input type="search" id="ticket-filter" placeholder="单号、作业区、状态">
+          <label for="state-filter" class="sr-only">处置状态</label>
+          <select id="state-filter">
+            <option value="">全部状态</option>
+          </select>
+        </div>
+        <div id="ticket-rows" class="table-scroll">
+          <p class="empty">开班后这里展示每张琴的推演、候选方案与回执实测</p>
+        </div>
+      </section>
+
+      <section class="panel remediation-panel" id="receipt-panel" hidden aria-labelledby="receipt-title">
+        <div class="panel-head"><h2 id="receipt-title">登记现场回执</h2></div>
+        <form id="receipt-form" class="receipt-form">
+          <p class="detail-note" id="receipt-hint"></p>
+          <div id="receipt-fields" class="receipt-fields"></div>
+          <label for="receipt-id">回执编号</label>
+          <input type="text" id="receipt-id" required maxlength="48" placeholder="例如 RC-20261126-01">
+          <button type="submit">提交回执并重排</button>
+        </form>
+      </section>
+    </main>
+    <footer class="statusbar" aria-label="运行状态">
+      <span id="status" role="status">填写开班设置后开始</span>
+      <span>班次 <code id="board-id">—</code></span>
+      <span>版本 <code id="board-version">—</code></span>
+    </footer>
+  </div>
+</div>
+</body>
+</html>

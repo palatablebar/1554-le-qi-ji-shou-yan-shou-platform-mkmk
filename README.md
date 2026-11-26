@@ -8,7 +8,7 @@
 docker compose up -d --build
 ```
 
-访问 `http://127.0.0.1:18653`。样例是可复算的模拟班次，涵盖正常历史、较迟回执、最新冲突版、缺测单和临时分区。
+访问 `http://127.0.0.1:18653`。样例是可复算的模拟班次，涵盖正常历史、较迟回执、最新冲突版、缺测单和临时分区。琴台补证排单在 `http://127.0.0.1:18653/remediation`，开班可设二验风险线与工时总额，回执到齐后用开班冻结模型重算并重排剩余工时（见 [运行手册](docs/RUNBOOK.md)）。
 
 ```sh
 docker compose exec -T app python -m instrumentdesk.entry evaluate --capacity 8 --strategy focus

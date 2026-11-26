@@ -16,6 +16,7 @@ AI/ML · 传统ML · 中型
 | M6 | 门店分组 | 差异定位和外推审查 | `src/instrumentdesk/shop_mix/service.py` | `tests/test_shop_mix.py` |
 | M7 | 二次验收 | 硬规则与额度分配 | `src/instrumentdesk/authentication_window/service.py` | `tests/test_authentication_window.py` |
 | M8 | 品相签记 | 单据及额度证据 | `src/instrumentdesk/condition_note/service.py` | `tests/test_condition_note.py` |
+| M9 | 琴台补证排单 | 开班冻结、背包降险与回执重排 | `src/instrumentdesk/remediation/service.py`、`remediation/planning.py` | `tests/test_remediation.py`、`tests/test_remediation_api.py` |
 
 ## 深度登记
 
@@ -30,3 +31,7 @@ AI/ML · 传统ML · 中型
 | TRAP-44 | 校准样本不足 | 分派前转人工判读并保留原因 | `src/instrumentdesk/consignment_eval/service.py` | `tests/test_consignment_eval.py::test_empty_calibration_requires_review` |
 | TRAP-53 | 单条推断与混批 | 复用冻结参数，各条估计完全一致 | `src/instrumentdesk/return_prior_claim/service.py` | `tests/test_return_prior_claim.py::test_input_batch_invariance` |
 | TRAP-54 | 特征版本与模型不配对 | 拒绝继续推断并要求重拟合 | `src/instrumentdesk/return_prior_claim/service.py` | `tests/test_return_prior_claim.py::test_mismatched_model_input_version_fails` |
+| TRAP-61 | 配套量测超训练域 | 整套方案退出排单，不得只执行部分动作 | `src/instrumentdesk/remediation/planning.py` | `tests/test_remediation.py::test_out_of_domain_plan_is_never_scheduled` |
+| TRAP-62 | 回执乱序/缺项与重试 | 缺项沿用原处置，到齐才用开班模型重算；同回执号不重复扣工时 | `src/instrumentdesk/remediation/service.py` | `tests/test_remediation.py::test_out_of_order_complete_receipt_recomputes_with_frozen_model` |
+| TRAP-63 | 同工时多琴竞争 | 背包先最大化达标琴数，再取降险幅度，最后省工时 | `src/instrumentdesk/remediation/planning.py` | `tests/test_remediation.py::test_knapsack_max_count_then_reduction_then_minutes` |
+| TRAP-64 | 已开工工时被重排吞掉 | 锁定工时永久保留，只对剩余工时重排并做余额守恒 | `src/instrumentdesk/remediation/contracts.py` | `tests/test_remediation.py::test_remaining_budget_is_rescheduled_after_receipts` |

@@ -1,0 +1,24 @@
+/* 琴台补证排单页的局部样式，沿用验收台主题变量。 */
+.remediation-page .nav-link {
+  display: block;
+  padding: 9px 12px;
+  color: var(--quiet);
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+.remediation-page .nav-link:hover { background: var(--wash); }
+.remediation-panel { margin-bottom: var(--gap); border-radius: var(--radius); }
+.remediation-panel .table-scroll { max-height: 460px; }
+.plan-scroll { overflow: auto; margin: 0 var(--pad) var(--pad); border: 1px solid var(--line); border-radius: var(--radius); }
+.plan-scroll table { min-width: 640px; font-size: 12px; }
+.ticket-detail .record-fields { margin: 0; padding-block: 4px 10px; }
+.receipt-form { padding: 0 var(--pad) var(--pad); display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.receipt-form .detail-note { margin: 0; flex-basis: 100%; }
+.receipt-fields { display: flex; flex-wrap: wrap; gap: 10px; flex-basis: 100%; }
+.receipt-fields label { display: grid; gap: 4px; color: var(--quiet); font-size: 12px; }
+.receipt-fields input { width: 110px; font-family: var(--font-num); }
+.receipt-form button { padding: 8px 13px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: var(--radius); font-weight: 700; }
+.state[data-state="已排单"] { color: var(--accent); border-color: var(--accent); }
+.state[data-state="已开工（待回执）"] { color: #9a6a2f; border-color: currentColor; }
+.state[data-state="已重算二验"] { color: #3f6b4f; border-color: currentColor; }
+.state[data-state="无可行补证"], .state[data-state="暂停"] { color: var(--hold-color, #ad4a38); border-color: currentColor; }

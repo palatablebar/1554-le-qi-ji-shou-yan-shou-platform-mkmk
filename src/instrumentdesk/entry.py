@@ -9,6 +9,8 @@ from flask.views import MethodView
 from werkzeug.exceptions import BadRequest, UnsupportedMediaType, RequestEntityTooLarge
 
 from .pipeline import DISPLAY, MODULES, execute, open_fixture, preview
+from .remediation.service import (FIELD_TITLES, get_board, open_shift,
+                                  receive_receipt, reset_boards)
 
 app=Flask(__name__,static_folder='web/static',template_folder='web/templates')
 app.config['MAX_CONTENT_LENGTH']=1500000
@@ -61,6 +63,11 @@ def home():
     return render_template('desk.html',modules=MODULES,display=DISPLAY)
 
 
+@app.get('/remediation')
+def remediation_desk():
+    return render_template('remediation.html')
+
+
 @app.get('/health')
 def health():
     return dict(service='instrumentdesk',status='ok')
@@ -75,6 +82,70 @@ handler=WorkbenchView.as_view('workbench')
 app.add_url_rule('/api/instrumentdesk/overview',view_func=handler,methods=['GET'])
 app.add_url_rule('/api/instrumentdesk/stages/<stage>',view_func=handler,methods=['GET'])
 app.add_url_rule('/api/instrumentdesk/run',view_func=handler,methods=['POST'])
+
+
+class RemediationView(MethodView):
+    """琴台补证排单：开班冻结、台账查询与回执重排。"""
+
+    def post(self):
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return {'code': 'INVALID_JSON', 'message': '无法解析补证开班 JSON'}, 400
+        records = payload.get('records')
+        if records is None:
+            fixture = open_fixture()
+            records, as_of = fixture['records'], fixture['as_of']
+        else:
+            if not isinstance(records, list) or not 1 <= len(records) <= 2500:
+                return {'code': 'INVALID_BATCH', 'message': '单据批次须包含 1 到 2500 条记录'}, 422
+            as_of = payload.get('as_of', 96)
+        try:
+            board, _intake = open_shift(
+                records, payload.get('risk_line', 0.4),
+                payload.get('minutes_budget', 240), as_of=as_of,
+                board_id=payload.get('board_id'))
+            return board.snapshot(FIELD_TITLES)
+        except ValueError as rejected:
+            return {'code': 'INVALID_BATCH', 'message': str(rejected)}, 422
+
+
+class RemediationBoardView(MethodView):
+    def get(self, board_id):
+        try:
+            return get_board(board_id).snapshot(FIELD_TITLES)
+        except KeyError as missing:
+            return {'code': 'BOARD_NOT_FOUND', 'message': str(missing).strip("'")}, 404
+
+
+class RemediationReceiptView(MethodView):
+    def post(self, board_id):
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return {'code': 'INVALID_JSON', 'message': '无法解析回执 JSON'}, 400
+        receipt_id = payload.get('receipt_id')
+        key = payload.get('key')
+        readings = payload.get('readings')
+        if not isinstance(receipt_id, str) or not receipt_id.strip():
+            return {'code': 'INVALID_RECEIPT', 'message': '回执须带 receipt_id'}, 422
+        if not isinstance(key, str) or not key.strip():
+            return {'code': 'INVALID_RECEIPT', 'message': '回执须带琴单 key'}, 422
+        try:
+            board = receive_receipt(board_id, receipt_id.strip(), key.strip(), readings)
+            return board.snapshot(FIELD_TITLES)
+        except KeyError as missing:
+            return {'code': 'BOARD_NOT_FOUND', 'message': str(missing).strip("'")}, 404
+        except ValueError as rejected:
+            return {'code': 'INVALID_RECEIPT', 'message': str(rejected)}, 422
+
+
+remediation = RemediationView.as_view('remediation')
+remediation_board = RemediationBoardView.as_view('remediation_board')
+remediation_receipt = RemediationReceiptView.as_view('remediation_receipt')
+app.add_url_rule('/api/instrumentdesk/remediation/shifts', view_func=remediation, methods=['POST'])
+app.add_url_rule('/api/instrumentdesk/remediation/shifts/<board_id>',
+                 view_func=remediation_board, methods=['GET'])
+app.add_url_rule('/api/instrumentdesk/remediation/shifts/<board_id>/receipts',
+                 view_func=remediation_receipt, methods=['POST'])
 
 
 def cli_evaluate(options):
